@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_casanare__cuentas_hoja
+    description: >
+      Solo cuentas hoja (sin cuentas hijas en el mismo periodo), para no contar dos veces.
+      Excluye años anteriores a `anio_minimo_casanare` y códigos en notación científica.
+      Clasifica el tipo de gasto con el CCPET (2.1, 2.2, 2.3).
+  - name: int_casanare__flujos_mensuales
+    description: >
+      Movimiento del mes = acumulado del mes − acumulado del mes anterior de la misma cuenta.
+      Puede ser negativo cuando la entidad corrige o anula registros.
+  - name: int_pgn__ejecucion_con_llaves
+    description: PGN con las llaves sustitutas (md5) de entidad, sector, rubro y financiación.

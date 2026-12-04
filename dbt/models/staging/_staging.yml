@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stg_pgn__ejecucion
+    description: >
+      PGN limpio y tipado. Una fila por fecha de corte × entidad × rubro (5 niveles) × fuente
+      de financiación. Cifras acumuladas del año en pesos corrientes.
+    columns:
+      - name: fecha_corte
+        description: Día en que se descargó la foto acumulada.
+        data_tests: [not_null]
+      - name: codigo_entidad
+        data_tests: [not_null]
+      - name: codigo_tipo_gasto
+        description: "Nivel 1 del rubro: A funcionamiento, B deuda, C inversión."
+        data_tests:
+          - accepted_values:
+              arguments: {values: [A, B, C]}
+      - name: apropiacion
+        description: Apropiación vigente (presupuesto aprobado más modificaciones).
+
+  - name: stg_casanare__ejecucion_mensual
+    description: >
+      Casanare limpio: cifras de texto ('1,234.5', '- 0') a número, sin filas de total ('.')
+      ni filas sin código. Incluye todos los niveles de la jerarquía de cuentas.
+    columns:
+      - name: periodo
+        description: Primer día del mes reportado.
+        data_tests: [not_null]
+      - name: mes
+        data_tests:
+          - accepted_values:
+              arguments: {values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+      - name: compromisos_acumulado
+        description: Compromisos acumulados en el año hasta el mes.

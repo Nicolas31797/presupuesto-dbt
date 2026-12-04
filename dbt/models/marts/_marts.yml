@@ -1,0 +1,150 @@
+version: 2
+
+models:
+  - name: dim_fecha
+    description: Calendario diario que cubre todos los años con datos.
+    columns:
+      - name: fecha
+        data_tests: [unique, not_null]
+      - name: mes
+        data_tests:
+          - accepted_values:
+              arguments: {values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+  - name: dim_sector
+    description: Sectores del PGN más el sector «TERRITORIAL» para Casanare.
+    columns:
+      - name: sector_key
+        data_tests: [unique, not_null]
+      - name: nivel_gobierno
+        data_tests:
+          - accepted_values:
+              arguments: {values: [NACIONAL, TERRITORIAL]}
+  - name: dim_entidad
+    description: Entidades nacionales del PGN más la Gobernación de Casanare (dimensión conformada).
+    columns:
+      - name: entidad_key
+        data_tests: [unique, not_null]
+      - name: codigo_entidad
+        data_tests: [unique, not_null]
+      - name: sector_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_sector'), field: sector_key}
+  - name: dim_rubro
+    description: Rubros del PGN (por entidad, 5 niveles) y cuentas hoja de Casanare.
+    columns:
+      - name: rubro_key
+        data_tests: [unique, not_null]
+      - name: origen
+        data_tests:
+          - accepted_values:
+              arguments: {values: [PGN, CASANARE]}
+      - name: tipo_gasto
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [FUNCIONAMIENTO, INVERSION, SERVICIO DE LA DEUDA PÚBLICA, SIN CLASIFICAR]
+  - name: dim_financiacion
+    description: Combinaciones de fuente (Nación/Propios), situación de fondos y recurso del PGN.
+    columns:
+      - name: financiacion_key
+        data_tests: [unique, not_null]
+      - name: situacion_fondos
+        description: CSF con situación de fondos (pasa por la tesorería), SSF sin situación.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [CSF, SSF]}
+  - name: fct_ejecucion_pgn
+    description: Hecho del PGN. Grano fecha de corte × rubro × financiación. Cifras acumuladas.
+    data_tests:
+      - ejecucion_ordenada:
+          arguments:
+            apropiacion: apropiacion
+            compromisos: compromisos
+            obligaciones: obligaciones
+            pagos: pagos
+    columns:
+      - name: ejecucion_key
+        data_tests: [unique, not_null]
+      - name: fecha_corte
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_fecha'), field: fecha}
+      - name: entidad_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_entidad'), field: entidad_key}
+      - name: rubro_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_rubro'), field: rubro_key}
+      - name: financiacion_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_financiacion'), field: financiacion_key}
+      - name: apropiacion
+        data_tests: [not_null, no_negativo]
+      - name: pagos
+        data_tests: [not_null, no_negativo]
+  - name: fct_ejecucion_mensual
+    description: Hecho mensual de Casanare. Grano periodo × cuenta hoja. Acumulados y movimiento del mes.
+    data_tests:
+      - ejecucion_ordenada:
+          arguments:
+            apropiacion: apropiacion
+            compromisos: compromisos_acumulado
+            obligaciones: obligaciones_acumulado
+            pagos: pagos_acumulado
+          config:
+            # La fuente trae 7 filas con pagos > obligaciones (error de registro de la entidad).
+            severity: warn
+    columns:
+      - name: ejecucion_mensual_key
+        data_tests: [unique, not_null]
+      - name: periodo
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_fecha'), field: fecha}
+      - name: rubro_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_rubro'), field: rubro_key}
+      - name: entidad_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_entidad'), field: entidad_key}
+      - name: pagos_mes
+        description: Puede ser negativo si la entidad anula o corrige pagos de meses previos.
+        data_tests:
+          - no_negativo:
+              config: {severity: warn}
+
+  - name: mart_ejecucion_entidad
+    description: Indicadores de ejecución por entidad nacional y fecha de corte.
+    columns: &indicadores
+      - name: pct_comprometido
+        description: '{{ doc("pct_comprometido") }}'
+      - name: pct_obligado
+        description: '{{ doc("pct_obligado") }}'
+      - name: pct_pagado
+        description: '{{ doc("pct_pagado") }}'
+      - name: reservas
+        description: '{{ doc("reservas") }}'
+      - name: cuentas_por_pagar
+        description: '{{ doc("cuentas_por_pagar") }}'
+      - name: rezago
+        description: '{{ doc("rezago") }}'
+      - name: pct_rezago
+        description: '{{ doc("pct_rezago") }}'
+  - name: mart_ejecucion_sector
+    description: Indicadores por sector y tipo de gasto (más una fila TOTAL por sector) y fecha de corte.
+    columns: *indicadores
+  - name: mart_ejecucion_mensual
+    description: >
+      Ejecución mes a mes de Casanare, total y por tipo de gasto. Los porcentajes usan los
+      acumulados; las columnas `*_mes` dan el movimiento de cada mes.
+    columns: *indicadores

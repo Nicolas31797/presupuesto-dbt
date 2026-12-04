@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: crudo
+    description: NDJSON descargados por `presupuesto descargar` (una partición por archivo).
+    tables:
+      - name: pgn
+        description: >
+          Ejecución del Presupuesto General de la Nación por rubro (datos.gov.co `bpij-5vy9`,
+          MinHacienda). Una foto acumulada del año por fecha de corte.
+        meta:
+          external_location: "read_json_auto('{{ var('raw_dir') }}/pgn/*.jsonl', union_by_name=true, format='newline_delimited')"
+      - name: casanare
+        description: >
+          Ejecución mensual de gastos de la Gobernación de Casanare (datos.gov.co `q4qw-wpp2`).
+          Cifras acumuladas al mes, como texto.
+        meta:
+          external_location: "read_json_auto('{{ var('raw_dir') }}/casanare/*.jsonl', union_by_name=true, format='newline_delimited')"

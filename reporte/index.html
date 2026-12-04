@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejecución presupuestal de Colombia — reporte</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;
+     color:#1d2733;line-height:1.5}
+h1{font-size:1.6rem;margin-bottom:.2rem} .sub{color:#5b6573;margin-top:0}
+img{width:100%;height:auto;margin:1.5rem 0;border:1px solid #e3e7ec;border-radius:6px}
+li{margin:.3rem 0} footer{color:#5b6573;font-size:.85rem;margin-top:2rem}
+</style></head><body>
+<h1>Ejecución presupuestal pública de Colombia</h1>
+<p class="sub">Presupuesto General de la Nación con corte al 04/12/2026 y ejecución
+mensual de la Gobernación de Casanare. Fuente: datos.gov.co.</p>
+<h2>Hallazgos</h2><ul><li>El PGN tiene 543,2 billones de apropiación vigente: al 04/12/2026 va 87,1% comprometido y 78,3% pagado.</li><li>El rezago (comprometido sin pagar) suma 47,9 billones; el sector con más rezago es Transporte (8,8 billones).</li><li>Los sectores con menor avance de pago son Transporte (26%), Presidencia De La Republica (26%), Ciencia, Tecnología E Innovación (37%).</li><li>La entidad con más presupuesto es Servicio De La Deuda Pública Nacional (93,2 billones), con 86% pagado.</li><li>Casanare cerró pagando 72% en 2022, 86% en 2023, 82% en 2024, 82% en 2025; a 4/2026 lleva 24%.</li></ul>
+<img src="1-entidades.svg" alt="1-entidades.svg"><img src="2-sectores.svg" alt="2-sectores.svg"><img src="3-rezago.svg" alt="3-rezago.svg"><img src="4-casanare-mensual.svg" alt="4-casanare-mensual.svg">
+<footer>Generado por <code>scripts/reporte.py</code> desde los marts de dbt
+(<code>mart_ejecucion_entidad</code>, <code>mart_ejecucion_sector</code>,
+<code>mart_ejecucion_mensual</code>). Cifras en pesos corrientes, acumuladas en el año.</footer>
+</body></html>

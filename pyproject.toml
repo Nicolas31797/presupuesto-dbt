@@ -1,0 +1,42 @@
+[project]
+name = "presupuesto"
+version = "0.1.0"
+description = "Descarga incremental de la ejecución presupuestal pública de Colombia (datos.gov.co)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["requests>=2.31"]
+
+[project.scripts]
+presupuesto = "presupuesto.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.10", "types-requests"]
+dbt = ["dbt-duckdb>=1.8", "duckdb>=1.0"]
+reporte = ["matplotlib>=3.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/presupuesto"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=presupuesto --cov-report=term-missing --cov-fail-under=80"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["dbt"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ANN"]
+ignore = ["ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
